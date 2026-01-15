@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.utils.translation import gettext_lazy as _
-from .models import Equipment  # 导入你的Equipment模型
+from .models import Equipment
 
 
 class EquipmentSerializer(serializers.ModelSerializer):
@@ -10,40 +10,24 @@ class EquipmentSerializer(serializers.ModelSerializer):
     """
 
     class Meta:
-        # 关联对应的Django模型
         model = Equipment
-        # 定义需要序列化/反序列化的字段
-        # 方式1：指定所有字段（便捷，适合字段较少的场景）
-        fields = "__all__"
+        # 推荐：显式指定字段（比 __all__ 更安全，避免暴露不必要字段）
+        fields = ['id', 'equipment_name', 'model', 'status', 'is_active', 'is_deleted', 'remark', 'create_time',
+                  'update_time']
+        read_only_fields = ["create_time", "update_time", "is_deleted"]  # 软删除标记仅后端修改，前端不可编辑
 
-        # 方式2：手动指定字段（更严谨，推荐生产环境使用，便于控制字段暴露范围）
-        # fields = [
-        #     "id", "equipment_code", "equipment_name", "model",
-        #     "status", "is_active", "create_time", "update_time"
-        # ]
-
-        # 可选：指定只读字段（仅用于序列化返回，不接受反序列化输入，如自动生成的时间字段）
-        read_only_fields = ["create_time", "update_time"]
-
-    # 可选：自定义字段验证（以设备编号为例，确保格式规范）
-    def validate_equipment_code(self, value):
-        """
-        验证设备编号格式，要求以EQU-开头，后接数字
-        """
-        if not value.startswith("EQU-"):
-            raise serializers.ValidationError(_("设备编号格式错误，必须以EQU-开头（如EQU-001）"))
-        if not value[4:].isdigit():
-            raise serializers.ValidationError(_("设备编号格式错误，EQU-后必须跟随数字（如EQU-001）"))
-        return value
-
-    # 可选：自定义整体数据验证
+    # 保留原有跨字段校验：已停用设备不能设为正常运行
     def validate(self, data):
         """
-        全局验证，确保设备启用状态与运行状态的合理性
+        跨字段校验规则：已停用的设备（is_active=False）不能设置为正常运行状态（status=True）
         """
-        is_active = data.get("is_active", True)
-        status = data.get("status", True)
+        # 1. 获取更新数据中的字段值（无提交则取实例原有值）
+        is_active = data.get('is_active', self.instance.is_active if self.instance else True)
+        status = data.get('status', self.instance.status if self.instance else True)
 
+        # 2. 拦截非法数据组合
         if not is_active and status:
-            raise serializers.ValidationError(_("已停用的设备不能设置为正常运行状态"))
+            raise serializers.ValidationError("已停用的设备不能设置为正常运行状态")
+
+        # 3. 校验通过返回数据
         return data

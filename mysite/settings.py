@@ -51,14 +51,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
+    'corsheaders.middleware.CorsMiddleware',  # CORS中间件要放在CommonMiddleware之前
+    "django.middleware.common.CommonMiddleware",  # 仅保留1次
+    "django.middleware.csrf.CsrfViewMiddleware",  # 仅保留1次
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -152,10 +147,32 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',  # 默认需要登录才能访问接口
     ),
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20,  # 默认分页条数
+    # 分页核心配置（必须按这个格式写，无拼写错误）
+    'DEFAULT_PAGINATION_CLASS': 'util.pagination.CustomPageNumberPagination',  # 核心修正
+    'PAGE_SIZE': 10,  # 该配置可保留（与分页类中page_size一致，优先级低于分页类配置）
 }
-
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {  # 控制台输出
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+        },
+        'file': {  # 文件输出（可选）
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'equipment_debug.log',  # 日志文件路径
+        },
+    },
+    'loggers': {
+        'equipment': {  # 对应代码中的logger名称
+            'handlers': ['console', 'file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
+}
 # JWT过期时间配置（可选，默认访问令牌5分钟，刷新令牌1天）
 from datetime import timedelta
 SIMPLE_JWT = {
