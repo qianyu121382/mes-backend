@@ -29,14 +29,12 @@ class MaterialSerializer(serializers.ModelSerializer):
         model = Material
         # 包含模型所有字段 + 自定义展示字段
         fields = [
-            'id', 'material_code', 'material_name',
+            'id', 'material_name',
             'category', 'category_name', 'category_full_path', 'root_category_label',
             'spec', 'unit', 'create_time', 'update_time', 'is_deleted', 'remark'
         ]
         # 字段权限配置
         extra_kwargs = {
-            # 物料编码唯一，新增时必填，修改时只读
-            'material_code': {'read_only': False, 'required': True},
             # 软删除字段仅管理员可修改
             'is_deleted': {'read_only': True},
             # 创建/更新时间只读
@@ -59,29 +57,6 @@ class MaterialSerializer(serializers.ModelSerializer):
         # 反转路径，从顶级到当前分类
         return ' > '.join(reversed(path)) if path else ''
 
-    def validate_material_code(self, value):
-        """
-        校验物料编码：新增时唯一，修改时不重复（排除自身）
-        """
-        # 去除首尾空格
-        value = value.strip()
-        # 校验编码格式（可选：字母+数字，长度限制等）
-        if not value.replace('-', '').replace('_', '').isalnum():
-            raise serializers.ValidationError("物料编码仅支持字母、数字、下划线、横杠")
-
-        # 新增场景：校验编码是否已存在
-        if self.instance is None:
-            if Material.objects.filter(material_code=value, is_deleted=False).exists():
-                raise serializers.ValidationError("该物料编码已存在")
-        # 修改场景：校验编码是否被其他物料占用
-        else:
-            if Material.objects.filter(
-                    material_code=value,
-                    is_deleted=False
-            ).exclude(id=self.instance.id).exists():
-                raise serializers.ValidationError("该物料编码已被其他物料占用")
-        return value
-
     def validate_category(self, value):
         """
         校验物料分类：确保分类未被软删除
@@ -99,7 +74,7 @@ class MaterialListSerializer(MaterialSerializer):
     class Meta(MaterialSerializer.Meta):
         # 列表仅展示核心字段
         fields = [
-            'id', 'material_code', 'material_name',
+            'id', 'material_name',
             'category_name', 'root_category_label',
             'spec', 'unit'
         ]

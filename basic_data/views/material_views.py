@@ -12,28 +12,34 @@ class MaterialViewSet(BaseSoftDeleteModelViewSet):
     """
     物料档案视图集：继承通用软删除视图集，实现物料的CRUD操作
     """
-    queryset = Material.objects.all()
+    # 修复1：软删除模型需过滤 is_deleted=False
+    queryset = Material.objects.filter(is_deleted=False)
     serializer_class = MaterialSerializer
-    search_field = 'material_name'  # 支持物料名称模糊搜索
-    enum_filter_field = 'category'  # 支持按分类枚举过滤
-    enum_class = MaterialRootCategoryEnum  # 关联分类枚举类
+    # 修复2：DRF 标准搜索字段是 search_fields（复数），且匹配模型实际字段
+    search_fields = ['material_name']  # 支持名称+编码搜索
 
 
 class MaterialUnitViewSet(BaseSoftDeleteModelViewSet):
     """
     物料单位视图集：继承通用软删除视图集，实现物料单位的CRUD操作
     """
-    queryset = MaterialUnit.objects.all()
+    # 修复1：过滤软删除数据
+    queryset = MaterialUnit.objects.filter(is_deleted=False)
     serializer_class = MaterialUnitSerializer
-    search_field = 'unit_name'  # 支持单位名称模糊搜索
+    # 修复2：search_fields（复数）+ 匹配模型实际字段（模型中是name，不是unit_name）
+    search_fields = ['name', 'abbreviation']
 
 
 class MaterialCategoryViewSet(BaseSoftDeleteModelViewSet):
     """
     物料分类视图集：继承通用软删除视图集，实现物料分类的CRUD操作
     """
-    queryset = MaterialCategory.objects.all()
+    # 修复1：过滤软删除数据
+    queryset = MaterialCategory.objects.filter(is_deleted=False)
     serializer_class = MaterialCategorySerializer
-    search_field = 'category_name'  # 支持分类名称模糊搜索
-    enum_filter_field = 'category_type'  # 支持按类型枚举过滤（如果有）
-    enum_class = MaterialRootCategoryEnum  # 关联分类枚举类（如果有）
+    # 修复2：search_fields（复数）+ 匹配模型字段
+    search_fields = ['category_name']
+    # 修复3：物料分类的root_category是枚举字段，修正枚举过滤配置
+    enum_filter_field = 'root_category'  # 匹配模型中的root_category字段
+    enum_class = MaterialRootCategoryEnum  # 关联正确的枚举类
+    # 移除错误的category_type（模型中无此字段）

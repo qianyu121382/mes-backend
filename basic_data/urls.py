@@ -4,39 +4,41 @@ from rest_framework.routers import DefaultRouter
 
 # 导入所有需要注册的视图集
 from basic_data.views.equipment_views import EquipmentViewSet
-from basic_data.views.material_views import MaterialViewSet
-# 新增：导入物料分类视图集
-from basic_data.views.material_category_views import MaterialCategoryViewSet
+# 修复：补充导入MaterialUnitViewSet
+from basic_data.views.material_views import MaterialViewSet, MaterialCategoryViewSet, MaterialUnitViewSet
 
 # 1. 初始化DRF默认路由器
 router = DefaultRouter()
 
-# 2. 注册设备视图集，配置路由前缀（如'equipment'，可自定义）
-# 路由前缀说明：最终拼接为 /api/basic/equipment/
+# 2. 注册设备视图集
 router.register(
-    r'equipment',  # 应用内路由前缀，不可省略，标识设备资源
-    EquipmentViewSet,  # 关联的设备视图集
-    basename='basic-equipment'  # 路由别名，用于反向解析（可选但推荐）
+    r'equipment',
+    EquipmentViewSet,
+    basename='basic-equipment'
 )
 
-# 3. 注册物料视图集，保持路由规范一致
-# 路由前缀说明：最终拼接为 /api/basic/material/
+# 3. 注册物料视图集
 router.register(
-    r'material',  # 应用内路由前缀，标识物料资源
-    MaterialViewSet,  # 关联的物料视图集
-    basename='basic-material'  # 路由别名，与设备保持统一命名规范
+    r'material',
+    MaterialViewSet,
+    basename='basic-material'
 )
 
-# 4. 新增：注册物料分类视图集（核心修改）
-# 注册物料分类视图集
+# 4. 注册物料分类视图集
 router.register(
-    r'material-category',  # 路由前缀
+    r'material-category',
     MaterialCategoryViewSet,
     basename='basic-material-category'
 )
 
-# 5. 配置应用内urlpatterns，包含路由器生成的所有路由
+# 5. 新增：注册物料单位视图集（核心补充）
+router.register(
+    r'material-unit',  # 路由前缀，与视图集命名一致
+    MaterialUnitViewSet,
+    basename='basic-material-unit'  # 路由别名，保持规范
+)
+
+# 6. 配置应用内urlpatterns
 urlpatterns = [
-    # 包含路由器自动生成的所有CRUD路由（设备、物料、物料分类）
     path('', include(router.urls)),
 ]

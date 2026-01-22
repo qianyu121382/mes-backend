@@ -5,12 +5,6 @@ from .category import MaterialCategory
 
 class Material(SoftDeleteModel):
     """基础物料信息表"""
-    material_code = models.CharField(
-        verbose_name="物料编码",
-        max_length=32,
-        unique=True,
-        help_text="物料唯一编码"
-    )
     material_name = models.CharField(
         verbose_name="物料名称",
         max_length=64,
@@ -43,7 +37,7 @@ class Material(SoftDeleteModel):
         verbose_name = "基础物料"
         verbose_name_plural = "基础物料"
         db_table = "base_data_material"
-        ordering = ["material_code"]
+        ordering = ["material_name"]
 
     def __str__(self):
-        return f"{self.material_code} - {self.material_name}"
+        return f"{self.material_name}"
