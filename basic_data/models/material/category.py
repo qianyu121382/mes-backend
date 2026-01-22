@@ -2,6 +2,7 @@ from django.db import models
 from ..base_models import SoftDeleteModel
 from ..enums import MaterialRootCategoryEnum
 
+
 class MaterialCategory(SoftDeleteModel):
     """物料树形分类表"""
     category_name = models.CharField(

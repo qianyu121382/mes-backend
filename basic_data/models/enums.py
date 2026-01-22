@@ -8,15 +8,16 @@ class EquipmentStatus(models.IntegerChoices):
     FAULT = 1, _("故障")  # 故障停机
     DISABLED = 2, _("停用")  # 主动停用（替代原is_active=False的场景）
 
+
 class MaterialRootCategoryEnum(models.TextChoices):
     """
     物料顶级分类枚举类（字符串类型，适配CharField）
     限定树形分类最顶层只能是以下三类：原材料、半成品、成品
     """
     # 枚举值格式：标识符 = (数据库存储值, 后台显示名称)
-    RAW_MATERIAL = ('raw_material', _('原材料'))       # 对应值：raw_material
-    SEMI_FINISHED = ('semi_finished', _('半成品'))     # 对应值：semi_finished
-    FINISHED_PRODUCT = ('finished_product', _('成品')) # 对应值：finished_product
+    RAW_MATERIAL = ('raw_material', _('原材料'))  # 对应值：raw_material
+    SEMI_FINISHED = ('semi_finished', _('半成品'))  # 对应值：semi_finished
+    FINISHED_PRODUCT = ('finished_product', _('成品'))  # 对应值：finished_product
 
     @classmethod
     def get_all_values(cls):

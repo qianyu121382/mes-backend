@@ -2,6 +2,7 @@
 # 仅导入Django模型类，无需处理枚举类
 from .base_models import SoftDeleteModel
 from .equipment import Equipment
+from .material.unit import MaterialUnit
 from .others import Supplier, Warehouse
 from .material.category import MaterialCategory
 from .material.material import Material
@@ -19,4 +20,5 @@ __all__ = [
     'MaterialCategory',
     'Material',
     'MaterialInventory',
+    'MaterialUnit',
 ]
