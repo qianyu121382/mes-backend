@@ -2,6 +2,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+
 class SoftDeleteModel(models.Model):
     """
     全局通用软删除抽象基类（一次编写，所有需要软删除的模型直接继承）
@@ -24,7 +25,7 @@ class SoftDeleteModel(models.Model):
     remark = models.TextField(
         _("备注"),
         blank=True,  # 允许表单提交时为空
-        null=True,   # 允许数据库中该字段为NULL
+        null=True,  # 允许数据库中该字段为NULL
         help_text=_("数据补充备注信息（可选填写）")
     )
 
