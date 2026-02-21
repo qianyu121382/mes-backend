@@ -31,3 +31,16 @@ class MaterialRootCategoryEnum(models.TextChoices):
             if choice[0] == value:
                 return choice[1]
         return None
+
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class ProcessPoolEnum(models.TextChoices):
+    """工序池枚举类（强相关设备/弱相关设备/质检专属）"""
+    # 强相关设备工序池：工序执行高度依赖特定设备（如焊接、切割）
+    EQUIPMENT_STRONG = "EQUIPMENT_STRONG", _("设备强相关工序池")
+    # 弱相关设备工序池：工序对设备无强绑定（如人工组装、清洁）
+    EQUIPMENT_WEAK = "EQUIPMENT_WEAK", _("设备弱相关工序池")
+    # 质检专属工序池：纯质检类工序（如尺寸检测、外观验收）
+    QUALITY_INSPECTION = "QUALITY_INSPECTION", _("质检专属工序池")
